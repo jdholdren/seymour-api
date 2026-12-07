@@ -26,6 +26,9 @@ When editing API handlers or response-building helpers, follow
 - In tests, separate scenario setup, the behavior under test, and expectations
   into commented paragraphs. Use subtests only for genuine table-driven cases,
   not as headings for independent behaviors.
+- Do not add tests that only verify trivial behavior already evident from the
+  implementation, such as a no-op handler returning success without processing
+  input.
 - Apply this guidance to production code as well as tests. For readability-only
   changes, preserve control flow, calls, signatures, and serialized identifiers.
 
