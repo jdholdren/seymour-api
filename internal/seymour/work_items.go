@@ -20,18 +20,24 @@ type WorkQueueService interface {
 	// A duplicate incomplete item returns an error with HTTP conflict status.
 	EnqueueWork(ctx context.Context, workType WorkType, key string, input json.RawMessage) (WorkItem, error)
 
-	// LeaseWork leases one available item matching the requested types.
-	// An empty type list matches items of every type.
-	// It returns ErrNotFound when no item is available.
+	// LeaseWork leases one available item matching the requested types and returns
+	// the item with its active lease timestamps and fencing generation. An empty
+	// type list matches items of every type. It returns ErrNotFound when no item
+	// is available, or another error for invalid lease settings or storage failures.
 	LeaseWork(ctx context.Context, workTypes []WorkType, leaseDuration time.Duration) (WorkItem, error)
 
 	// CompleteWork marks an item complete only if the fencing generation matches
 	// and the lease has not expired.
-	CompleteWork(ctx context.Context, id string, fencingGeneration int64, result json.RawMessage) error
+	CompleteWork(ctx context.Context, id string, fencingGeneration int64, result *json.RawMessage) error
 
 	// ReleaseExpiredWork clears expired leases and increments their generations,
 	// making those items available for a new lease.
 	ReleaseExpiredWork(ctx context.Context) (int64, error)
+}
+
+// WorkHandler processes one leased work item, returning an error when processing fails.
+type WorkHandler interface {
+	Handle(ctx context.Context, item WorkItem) (*json.RawMessage, error)
 }
 
 // WorkItem represents a unit of work and its current lease state.

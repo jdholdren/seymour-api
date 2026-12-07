@@ -104,8 +104,8 @@ func (r Repo) LeaseWork(ctx context.Context, workTypes []seymour.WorkType, lease
 	return item, nil
 }
 
-func (r Repo) CompleteWork(ctx context.Context, id string, fencingGeneration int64, result json.RawMessage) error {
-	if len(result) > 0 && !json.Valid(result) {
+func (r Repo) CompleteWork(ctx context.Context, id string, fencingGeneration int64, result *json.RawMessage) error {
+	if result != nil && len(*result) > 0 && !json.Valid(*result) {
 		return seymour.E("work item result must be valid JSON", 400)
 	}
 

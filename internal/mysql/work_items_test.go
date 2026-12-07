@@ -48,7 +48,7 @@ func TestWorkQueueEnqueueConflictAndReenqueueAfterCompletion(t *testing.T) {
 	leased, err := repo.LeaseWork(ctx, []seymour.WorkType{seymour.WorkTypeFeedSync}, time.Minute)
 	require.NoError(t, err)
 	result := json.RawMessage(`{"synced":true}`)
-	require.NoError(t, repo.CompleteWork(ctx, leased.ID, leased.FencingGeneration, result))
+	require.NoError(t, repo.CompleteWork(ctx, leased.ID, leased.FencingGeneration, &result))
 	repeated, err := repo.EnqueueWork(ctx, seymour.WorkTypeFeedSync, "feed-1", nil)
 	require.NoError(t, err)
 	require.NotEqual(t, first.ID, repeated.ID)
