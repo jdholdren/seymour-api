@@ -3,8 +3,10 @@ package main
 import (
 	"context"
 	"encoding/hex"
+	"errors"
 	"log"
 	"log/slog"
+	"net/http"
 	"net/url"
 	"os"
 	"os/signal"
@@ -15,8 +17,6 @@ import (
 	"github.com/sethvargo/go-envconfig"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/github"
-
-	"net/http"
 
 	_ "github.com/go-sql-driver/mysql"
 
@@ -106,12 +106,21 @@ func main() {
 	// Set up run group
 	var g run.Group
 
+	// Listen for cancellation
+	g.Add(func() error {
+		<-ctx.Done()
+		return ctx.Err()
+	}, func(err error) {
+		cancel()
+	})
+
 	// Add HTTP server
 	g.Add(func() error {
 		log.Printf("Server starting on port %d", cfg.Port)
 		if err := server.ListenAndServe(); err != http.ErrServerClosed {
 			return err
 		}
+
 		return nil
 	}, func(error) {
 		log.Println("Shutting down server...")
@@ -127,7 +136,7 @@ func main() {
 	g.Add(run.SignalHandler(ctx, os.Interrupt))
 
 	// Run all services
-	if err := g.Run(); err != nil {
+	if err := g.Run(); err != nil && !errors.Is(err, context.Canceled) {
 		log.Printf("Service group error: %v", err)
 	}
 	log.Println("Server stopped")
