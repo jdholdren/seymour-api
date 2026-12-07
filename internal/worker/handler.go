@@ -27,6 +27,8 @@ func (h Handler) Handle(ctx context.Context, item seymour.WorkItem) (*json.RawMe
 			return nil, err
 		}
 		return nil, nil
+	case WorkTypeNoop:
+		return h.handleNoop(ctx, item)
 	default:
 		return nil, fmt.Errorf("unsupported work type %q", item.Type)
 	}

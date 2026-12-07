@@ -18,6 +18,22 @@ services:
       mysql:
         condition: service_healthy
     restart: unless-stopped
+  worker:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        MAIN_PATH: ./cmd/worker
+    env_file: .env
+    environment:
+      - DATABASE=seymour:seymour@tcp(mysql:3306)/seymour?parseTime=true&multiStatements=true
+      - POLL_DELAY=250
+      - WORK_TYPES=feed_sync,noop
+      - WORKER_LIMIT=4
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
   mysql:
     image: mysql:8.4
     ports:
